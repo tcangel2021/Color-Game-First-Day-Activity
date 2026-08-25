@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Color Stop Game</title>
+  <!-- Google Fonts: Fredoka -->
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary-bg: #f4f7fe;
+      --card-bg: rgba(255, 255, 255, 0.92);
+      --text-dark: #2d3748;
+      --accent-color: #4c51bf;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Fredoka', sans-serif, 'Segoe UI', Tahoma, Geneva, Verdana;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      background: url('https://slidechef.net/wp-content/uploads/2024/01/Spiderman-Background.jpg') no-repeat center center fixed;
+      background-size: cover;
+      color: var(--text-dark);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .container {
+      background: var(--card-bg);
+      backdrop-filter: blur(5px);
+      border-radius: 24px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+      width: 100%;
+      max-width: 900px;
+      padding: 30px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+
+    header {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 15px;
+      border-bottom: 2px solid #edf2f7;
+      position: relative;
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      color: #2b6cb0;
+      font-weight: 600;
+      letter-spacing: -0.5px;
+      text-align: center;
+    }
+
+    .header-controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      position: absolute;
+      right: 0;
+    }
+
+    .counter-badge {
+      background: #e2e8f0;
+      color: #4a5568;
+      font-weight: 600;
+      font-size: 1.1rem;
+      padding: 8px 16px;
+      border-radius: 50px;
+    }
+
+    .icon-btn {
+      background: #edf2f7;
+      border: none;
+      font-size: 1.1rem;
+      padding: 10px 16px;
+      border-radius: 50px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+
+    .icon-btn:hover {
+      background: #e2e8f0;
+    }
+
+    .status-banner {
+      width: 100%;
+      text-align: center;
+      font-size: 1.5rem;
+      font-weight: 600;
+      min-height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 25px;
+      color: #2d3748;
+      background: rgba(247, 250, 252, 0.9);
+      border-radius: 12px;
+      padding: 10px;
+      transition: all 0.3s ease;
+    }
+
+    /* Grid Layout */
+    .color-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 18px;
+      width: 100%;
+      margin-bottom: 30px;
+    }
+
+    @media (max-width: 650px) {
+      header {
+        flex-direction: column;
+        gap: 10px;
+      }
+      .header-controls {
+        position: static;
+      }
+      .color-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .color-tile {
+      aspect-ratio: 1.2;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      font-weight: 600;
+      text-transform: lowercase;
+      box-shadow: 0 8px 15px rgba(0,0,0,0.06);
+      transition: transform 0.2s, box-shadow 0.2s, border 0.1s;
+      position: relative;
+      cursor: default;
+    }
+
+    /* Specific Tile Styling */
+    .tile-white {
+      border: 4px solid #cbd5e0;
+      color: #2d3748 !important;
+    }
+
+    /* Highlight during RUNNING state */
+    .color-tile.active {
+      transform: scale(1.08);
+      outline: 6px solid #f6ad55;
+      box-shadow: 0 0 25px #f6ad55;
+      z-index: 2;
+    }
+
+    /* Selected Tile during STOPPED / DECISION state */
+    .color-tile.selected {
+      transform: scale(1.15);
+      outline: 8px solid #3182ce;
+      box-shadow: 0 0 35px rgba(49, 130, 206, 0.8);
+      animation: pulse-border 1s infinite alternate;
+      z-index: 3;
+    }
+
+    @keyframes pulse-border {
+      0% {
+        box-shadow: 0 0 20px #3182ce;
+      }
+      100% {
+        box-shadow: 0 0 40px #63b3ed;
+      }
+    }
+
+    /* Control Panel */
+    .controls-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 15px;
+      width: 100%;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 20px;
+      width: 100%;
+      justify-content: center;
+    }
+
+    .btn {
+      padding: 16px 36px;
+      font-size: 1.4rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 16px;
+      cursor: pointer;
+      box-shadow: 0 6px 0 rgba(0,0,0,0.15);
+      transition: all 0.1s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-width: 180px;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 rgba(0,0,0,0.15);
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-start {
+      background-color: #48bb78;
+      color: white;
+    }
+    .btn-start:hover:not(:disabled) { background-color: #38a169; }
+
+    .btn-stop {
+      background-color: #f56565;
+      color: white;
+    }
+    .btn-stop:hover:not(:disabled) { background-color: #e53e3e; }
+
+    .btn-remove {
+      background-color: #ed8936;
+      color: white;
+    }
+    .btn-remove:hover:not(:disabled) { background-color: #dd6b20; }
+
+    .btn-retain {
+      background-color: #4299e1;
+      color: white;
+    }
+    .btn-retain:hover:not(:disabled) { background-color: #3182ce; }
+
+    .btn-reset {
+      background-color: #a0aec0;
+      color: white;
+      margin-top: 10px;
+      font-size: 1rem;
+      padding: 10px 20px;
+    }
+    .btn-reset:hover:not(:disabled) { background-color: #718096; }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <h1>Color Stop Game</h1>
+      <div class="header-controls">
+        <div class="counter-badge" id="counter">Remaining: 10</div>
+        <button class="icon-btn" id="mute-btn">🔊 Sound</button>
+        <button class="icon-btn" id="fullscreen-btn">⛶ Fullscreen</button>
+      </div>
+    </header>
+
+    <div class="status-banner" id="status-banner">
+      Click START to begin!
+    </div>
+
+    <div class="color-grid" id="color-grid"></div>
+
+    <div class="controls-panel">
+      <!-- Main Controls -->
+      <div class="btn-group" id="main-controls">
+        <button class="btn btn-start" id="start-btn">▶ START</button>
+        <button class="btn btn-stop" id="stop-btn" disabled>⏹ STOP</button>
+      </div>
+
+      <!-- Decision Controls -->
+      <div class="btn-group hidden" id="decision-controls">
+        <button class="btn btn-remove" id="remove-btn">✖ REMOVE COLOR</button>
+        <button class="btn btn-retain" id="retain-btn">✓ RETAIN COLOR</button>
+      </div>
+
+      <!-- Reset -->
+      <button class="btn btn-reset" id="reset-btn">↻ RESET</button>
+    </div>
+  </div>
+
+  <script>
+    // Initial color definitions (names in lowercase as requested)
+    const INITIAL_COLORS = [
+      { name: "red", hex: "#E53E3E", textColor: "#FFFFFF" },
+      { name: "yellow", hex: "#ECC94B", textColor: "#2D3748" },
+      { name: "blue", hex: "#3182CE", textColor: "#FFFFFF" },
+      { name: "green", hex: "#38A169", textColor: "#FFFFFF" },
+      { name: "orange", hex: "#DD6B20", textColor: "#FFFFFF" },
+      { name: "pink", hex: "#ED64A6", textColor: "#FFFFFF" },
+      { name: "brown", hex: "#8D5B4C", textColor: "#FFFFFF" },
+      { name: "black", hex: "#1A202C", textColor: "#FFFFFF" },
+      { name: "white", hex: "#FFFFFF", textColor: "#2D3748", isWhite: true },
+      { name: "gray", hex: "#718096", textColor: "#FFFFFF" }
+    ];
+
+    // State
+    let activeColors = [...INITIAL_COLORS];
+    let currentIndex = 0;
+    let selectedColor = null;
+    let animationInterval = null;
+    let isMuted = false;
+    let audioCtx = null;
+
+    // DOM Elements
+    const gridEl = document.getElementById('color-grid');
+    const statusBanner = document.getElementById('status-banner');
+    const counterEl = document.getElementById('counter');
+    const startBtn = document.getElementById('start-btn');
+    const stopBtn = document.getElementById('stop-btn');
+    const removeBtn = document.getElementById('remove-btn');
+    const retainBtn = document.getElementById('retain-btn');
+    const resetBtn = document.getElementById('reset-btn');
+    const mainControls = document.getElementById('main-controls');
+    const decisionControls = document.getElementById('decision-controls');
+    const muteBtn = document.getElementById('mute-btn');
+    const fullscreenBtn = document.getElementById('fullscreen-btn');
+
+    // Audio Synthesizer for self-contained sound effects
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+    }
+
+    function playSound(type) {
+      if (isMuted) return;
+      initAudio();
+      if (!audioCtx) return;
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      const now = audioCtx.currentTime;
+
+      if (type === 'tick') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(400, now);
+        osc.frequency.exponentialRampToValueAtTime(800, now + 0.05);
+        gain.gain.setValueAtTime(0.1, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.05);
+        osc.start(now);
+        osc.stop(now + 0.05);
+      } else if (type === 'stop') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(523.25, now); // C5
+        osc.frequency.setValueAtTime(659.25, now + 0.1); // E5
+        osc.frequency.setValueAtTime(783.99, now + 0.2); // G5
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+        osc.start(now);
+        osc.stop(now + 0.4);
+      } else if (type === 'remove') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(300, now);
+        osc.frequency.linearRampToValueAtTime(150, now + 0.2);
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+        osc.start(now);
+        osc.stop(now + 0.2);
+      }
+    }
+
+    // Render Grid
+    function renderGrid() {
+      gridEl.innerHTML = '';
+      activeColors.forEach((color, idx) => {
+        const tile = document.createElement('div');
+        tile.className = `color-tile ${color.isWhite ? 'tile-white' : ''}`;
+        tile.style.backgroundColor = color.hex;
+        tile.style.color = color.textColor;
+        tile.innerText = color.name;
+        tile.dataset.index = idx;
+
+        if (selectedColor && selectedColor.name === color.name) {
+          tile.classList.add('selected');
+        }
+
+        gridEl.appendChild(tile);
+      });
+      counterEl.innerText = `Remaining: ${activeColors.length}`;
+    }
+
+    function updateHighlight() {
+      const tiles = gridEl.children;
+      for (let i = 0; i < tiles.length; i++) {
+        tiles[i].classList.remove('active');
+      }
+      if (tiles[currentIndex]) {
+        tiles[currentIndex].classList.add('active');
+        playSound('tick');
+      }
+    }
+
+    // State Handlers
+    function handleStart() {
+      if (activeColors.length === 0) return;
+      initAudio();
+
+      selectedColor = null;
+      renderGrid();
+
+      startBtn.disabled = true;
+      stopBtn.disabled = false;
+      resetBtn.disabled = false;
+
+      mainControls.classList.remove('hidden');
+      decisionControls.classList.add('hidden');
+
+      statusBanner.innerText = "Selecting a color...";
+      statusBanner.style.color = "#2d3748";
+
+      currentIndex = 0;
+      updateHighlight();
+
+      // Cycle every 100ms
+      animationInterval = setInterval(() => {
+        currentIndex = (currentIndex + 1) % activeColors.length;
+        updateHighlight();
+      }, 100);
+    }
+
+    function handleStop() {
+      if (!animationInterval) return;
+
+      clearInterval(animationInterval);
+      animationInterval = null;
+
+      selectedColor = activeColors[currentIndex];
+      playSound('stop');
+
+      renderGrid(); // Refresh to apply 'selected' class
+
+      statusBanner.innerText = `🎯 The color is ${selectedColor.name}!`;
+      statusBanner.style.color = selectedColor.isWhite ? '#2d3748' : selectedColor.hex;
+
+      startBtn.disabled = true;
+      stopBtn.disabled = true;
+
+      mainControls.classList.add('hidden');
+      decisionControls.classList.remove('hidden');
+    }
+
+    function handleRemove() {
+      if (!selectedColor) return;
+
+      playSound('remove');
+      const removedName = selectedColor.name;
+      activeColors = activeColors.filter(c => c.name !== selectedColor.name);
+      selectedColor = null;
+
+      renderGrid();
+
+      if (activeColors.length === 0) {
+        statusBanner.innerText = "🎉 All colors have been selected!";
+        statusBanner.style.color = "#38a169";
+        mainControls.classList.remove('hidden');
+        decisionControls.classList.add('hidden');
+        startBtn.disabled = true;
+        stopBtn.disabled = true;
+      } else {
+        statusBanner.innerText = `${removedName} was removed!`;
+        statusBanner.style.color = "#2d3748";
+        mainControls.classList.remove('hidden');
+        decisionControls.classList.add('hidden');
+        startBtn.disabled = false;
+        stopBtn.disabled = true;
+      }
+    }
+
+    function handleRetain() {
+      if (!selectedColor) return;
+
+      const retainedName = selectedColor.name;
+      selectedColor = null;
+
+      renderGrid();
+
+      statusBanner.innerText = `${retainedName} was retained!`;
+      statusBanner.style.color = "#2d3748";
+
+      mainControls.classList.remove('hidden');
+      decisionControls.classList.add('hidden');
+
+      startBtn.disabled = false;
+      stopBtn.disabled = true;
+    }
+
+    function handleReset() {
+      if (animationInterval) {
+        clearInterval(animationInterval);
+        animationInterval = null;
+      }
+
+      activeColors = [...INITIAL_COLORS];
+      selectedColor = null;
+      currentIndex = 0;
+
+      renderGrid();
+
+      statusBanner.innerText = "Click START to begin!";
+      statusBanner.style.color = "#2d3748";
+
+      mainControls.classList.remove('hidden');
+      decisionControls.classList.add('hidden');
+
+      startBtn.disabled = false;
+      stopBtn.disabled = true;
+    }
+
+    // Toggle Sound
+    muteBtn.addEventListener('click', () => {
+      isMuted = !isMuted;
+      muteBtn.innerText = isMuted ? "🔇 Muted" : "🔊 Sound";
+    });
+
+    // Toggle Fullscreen
+    fullscreenBtn.addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(err => {
+          console.error(`Error attempting to enable fullscreen mode: ${err.message}`);
+        });
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen();
+        }
+      }
+    });
+
+    document.addEventListener('fullscreenchange', () => {
+      if (document.fullscreenElement) {
+        fullscreenBtn.innerText = "🗗 Exit Fullscreen";
+      } else {
+        fullscreenBtn.innerText = "⛶ Fullscreen";
+      }
+    });
+
+    // Event Listeners
+    startBtn.addEventListener('click', handleStart);
+    stopBtn.addEventListener('click', handleStop);
+    removeBtn.addEventListener('click', handleRemove);
+    retainBtn.addEventListener('click', handleRetain);
+    resetBtn.addEventListener('click', handleReset);
+
+    // Initial Setup
+    renderGrid();
+  </script>
+</body>
+</html>
